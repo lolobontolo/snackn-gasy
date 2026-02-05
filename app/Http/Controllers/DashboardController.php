@@ -18,7 +18,7 @@ class DashboardController extends Controller
             'todayOrders'     => 0,
 
             // LISTES
-            'categories' => Category::latest()->get(),
+            'categories' => Category::withCount('products')->latest()->get(),
             'products'   => Product::with('category')->latest()->get(),
         ]);
     }

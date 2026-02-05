@@ -15,6 +15,9 @@
         <input type="text" name="name"
                value="{{ old('name') }}"
                class="w-full border rounded px-3 py-2">
+        @error('name')
+            <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
+        @enderror
     </div>
 
     <div class="mb-4">
@@ -32,18 +35,27 @@
         <label class="block font-semibold mb-1">Prix (Ar)</label>
         <input type="number" name="price"
                class="w-full border rounded px-3 py-2">
+        @error('price')
+            <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
+        @enderror
     </div>
 
     <div class="mb-4">
         <label class="block font-semibold mb-1">Description</label>
         <textarea name="description"
-                  class="w-full border rounded px-3 py-2"></textarea>
+                  class="w-full border rounded px-3 py-2">
+        @error('description')
+            <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
+        @enderror</textarea>
     </div>
 
     <div class="mb-4">
         <label class="block font-semibold mb-1">Image</label>
         <input type="file" name="image"
                class="w-full border rounded px-3 py-2">
+        @error('image')
+            <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
+        @enderror
     </div>
 
     <button class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700">
