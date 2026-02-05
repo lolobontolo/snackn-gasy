@@ -7,10 +7,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\ProductController;
-
-Route::get('/', function () {
-    return view('welcome');
-});
+use App\Http\Controllers\MenuController;
 
 
 Route::get('/dashboard', function () {
@@ -31,6 +28,12 @@ Route::prefix('admin')->name('admin.')->group(function() {
     Route::resource('categories', CategoryController::class);
     Route::resource('products', ProductController::class);
 });
+
+
+Route::get('/', [MenuController::class, 'index'])->name('home');
+Route::get('/menu', [MenuController::class, 'index'])->name('menu');
+Route::get('/menu/category/{id}', [MenuController::class, 'filter'])->name('menu.filter');
+
 
 
 

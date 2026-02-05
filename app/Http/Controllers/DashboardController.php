@@ -2,20 +2,24 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use App\Models\Product;
 use App\Models\Category;
+use App\Models\Product;
+use App\Models\Order;
+use Carbon\Carbon;
 
 class DashboardController extends Controller
 {
     public function index()
     {
         return view('admin.dashboard', [
+            // STATS
             'totalCategories' => Category::count(),
             'totalProducts'   => Product::count(),
-            'todayOrders'     => 0, // provisoire
+            'todayOrders'     => 0,
+
+            // LISTES
+            'categories' => Category::latest()->get(),
+            'products'   => Product::with('category')->latest()->get(),
         ]);
     }
-
 }
-

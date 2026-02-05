@@ -30,10 +30,94 @@
             </p>
         </div>
 
-        <a href="{{ route('admin.categories.index') }}">Nouvelle Catégorie</a>
-        <a href="{{ route('admin.products.index') }}">Nouveau Produit</a>
-
     </div>
+
+
+
+    <div class="flex justify-between items-center mb-4">
+        <h1 class="text-2xl font-bold">Gestion des Catégorie</h1>
+
+        <a href="{{ route('admin.categories.index') }}"
+        class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700">
+            Nouvelle Catégorie
+        </a>
+    </div>
+    <table>
+        @foreach($categories as $category)
+            <tr class="border-t">
+                <td class="px-4 py-2">{{ $category->name }}</td>
+                <td class="text-center space-x-2">
+                    <a href="{{ route('admin.categories.edit', $category) }}"
+                       class="text-blue-600 hover:underline">Modifier</a>
+
+                    <form action="{{ route('admin.categories.destroy', $category) }}"
+                          method="POST" class="inline"
+                          onsubmit="return confirm('Supprimer cette catégorie ?')">
+                        @csrf
+                        @method('DELETE')
+                        <button class="text-red-600 hover:underline">
+                            Supprimer
+                        </button>
+                    </form>
+                </td>
+            </tr>
+        @endforeach
+    </table>
+
+
+
+
+
+
+    <div class="flex justify-between items-center mb-4">
+        <h1 class="text-2xl font-bold">Gestion des Produits</h1>
+
+        <a href="{{ route('admin.products.index') }}"
+        class="bg-green-600 text-white px-4 py-2 rounded hover:bg-border-700">
+            Nouveau Produit
+        </a>
+    </div>
+
+    <div class="bg-white rounded shadow overflow-x-auto">
+    <table class="min-w-full text-sm">
+        <thead class="bg-gray-800 text-white">
+            <tr>
+                <th class="px-4 py-2 text-left">Nom</th>
+                <th class="px-4 py-2 text-left">Catégorie</th>
+                <th class="px-4 py-2">Prix</th>
+                <th class="px-4 py-2">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach($products as $product)
+                <tr class="border-b">
+                    <td class="px-4 py-2">{{ $product->name }}</td>
+                    <td class="px-4 py-2">{{ $product->category->name }}</td>
+                    <td class="px-4 py-2 text-center">
+                        {{ number_format($product->price, 0, ',', ' ') }} Ar
+                    </td>
+
+                    <td class="px-4 py-2 text-center space-x-2">
+                        <a href="{{ route('admin.products.edit', $product) }}"
+                           class="text-blue-600 hover:underline">
+                            Modifier
+                        </a>
+
+                        <form method="POST"
+                              action="{{ route('admin.products.destroy', $product) }}"
+                              class="inline"
+                              onsubmit="return confirm('Supprimer ce produit ?')">
+                            @csrf
+                            @method('DELETE')
+                            <button class="text-red-600 hover:underline">
+                                Supprimer
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            @endforeach
+        </tbody>
+    </table>
 
 </div>
 @endsection
