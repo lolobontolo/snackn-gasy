@@ -48,9 +48,8 @@ installée en plus de `pdo_pgsql` (`sudo apt install php8.5-sqlite3`), sinon tou
 
 **Rôles.** `users.role` (string, défaut `client`, migration `2026_02_03_085011`), `User::isAdmin()`, et
 `AdminMiddleware` aliasé `'admin'` dans `bootstrap/app.php`.
-⚠️ **Le groupe de routes `/admin` n'applique actuellement ni `auth` ni `admin`** — les CRUD sont ouverts à tous.
-L'alias existe mais n'est jamais utilisé. À corriger avant toute mise en ligne :
-`Route::prefix('admin')->middleware(['auth','admin'])->name('admin.')`.
+Le groupe `/admin` applique `['auth','admin']` : un visiteur est redirigé vers `/login`,
+un utilisateur `client` connecté reçoit un 403. Couvert par `tests/Feature/AdminAccessTest.php`.
 
 **Modèles.** `Category hasMany Product`, `Product belongsTo Category`. La FK `products.category_id` est en
 `onDelete('restrict')`, doublée d'un garde applicatif dans `CategoryController@destroy` (refus + flash `error`
