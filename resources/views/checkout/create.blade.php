@@ -68,10 +68,11 @@
             @endforeach
         </fieldset>
 
-        <div id="bloc-reference" class="hidden rounded-lg bg-orange-50 px-4 py-3">
+        <div id="bloc-reference"
+             class="{{ old('payment_method') && old('payment_method') !== 'especes' ? '' : 'hidden' }} rounded-lg bg-orange-50 px-4 py-3">
             <p class="mb-2 text-sm text-gray-700">
                 Envoyez <strong>{{ number_format($total, 0, ',', ' ') }} Ar</strong> au
-                <strong id="numero-paiement"></strong>, puis saisissez la référence reçue par SMS.
+                <strong id="numero-paiement">{{ data_get($paiements, old('payment_method').'.numero') }}</strong>, puis saisissez la référence reçue par SMS.
             </p>
             <label for="payment_reference" class="mb-1 block font-semibold text-gray-700">Référence de la transaction</label>
             <input type="text" id="payment_reference" name="payment_reference" maxlength="50"
