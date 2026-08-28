@@ -16,7 +16,7 @@
 
 <div class="grid gap-8 md:grid-cols-3">
 
-    <form method="POST" action="/commande" class="space-y-5 md:col-span-2">
+    <form method="POST" action="{{ route('commande.store') }}" class="space-y-5 md:col-span-2">
         @csrf
 
         <div>

@@ -64,14 +64,19 @@
                 </span>
             </div>
 
+            <a href="{{ route('commande.create') }}"
+               class="mb-3 block rounded-lg bg-orange-600 py-3 text-center font-semibold text-white transition hover:bg-orange-700">
+                Commander
+            </a>
+
             <div class="flex gap-3">
                 <button type="button" data-cart-clear
-                        class="flex-1 rounded-lg border border-gray-300 py-2 text-gray-700 transition hover:bg-gray-100">
+                        class="flex-1 rounded-lg border border-gray-300 py-2 text-sm text-gray-700 transition hover:bg-gray-100">
                     Vider
                 </button>
                 <button type="button" data-cart-close
-                        class="flex-1 rounded-lg bg-orange-600 py-2 text-white transition hover:bg-orange-700">
-                    Continuer
+                        class="flex-1 rounded-lg border border-gray-300 py-2 text-sm text-gray-700 transition hover:bg-gray-100">
+                    Continuer mes achats
                 </button>
             </div>
         </div>
