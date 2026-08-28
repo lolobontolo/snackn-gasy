@@ -16,7 +16,7 @@ Elle permet à un **administrateur** de gérer les catégories et les produits, 
 - Statistiques :
   - Total catégories
   - Total produits
-  - Commandes du jour (prévu)
+  - Commandes du jour
 
 ### 👥 Côté Client
 - Page d’accueil attractive
@@ -72,7 +72,6 @@ Client : http://127.0.0.1:8000
 Admin : http://127.0.0.1:8000/admin
 
 ### Évolutions prévues
-Gestion des commandes
 Paiement
 Impression de facture
 Statistiques avancées

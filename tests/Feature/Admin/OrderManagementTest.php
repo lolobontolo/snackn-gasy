@@ -140,4 +140,11 @@ class OrderManagementTest extends TestCase
             ->assertOk()
             ->assertViewHas('todayOrders', 3);
     }
+
+    public function test_le_tableau_de_bord_mene_aux_commandes(): void
+    {
+        $this->actingAs($this->admin())
+            ->get(route('admin.dashboard'))
+            ->assertSee(route('admin.orders.index'), false);
+    }
 }

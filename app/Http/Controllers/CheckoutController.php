@@ -45,6 +45,21 @@ class CheckoutController extends Controller
             // suffit pas, un POST direct citerait sinon un numero vide.
             'payment_method' => ['required', Rule::in(array_keys(config('snack.paiements')))],
             'payment_reference' => 'required_unless:payment_method,especes|nullable|string|max:50',
+        ], [
+            'customer_name.required' => 'Le nom est obligatoire.',
+            'customer_phone.required' => 'Le numéro de téléphone est obligatoire.',
+            'mode.required' => 'Choisissez la livraison ou le retrait sur place.',
+            'mode.in' => 'Mode de récupération invalide.',
+            'address.required_if' => 'L’adresse est obligatoire pour une livraison.',
+            'payment_method.required' => 'Choisissez un mode de paiement.',
+            'payment_method.in' => 'Ce mode de paiement n’est pas disponible.',
+            'payment_reference.required_unless' => 'Saisissez la référence de la transaction.',
+        ], [
+            'customer_name' => 'nom',
+            'customer_phone' => 'téléphone',
+            'address' => 'adresse',
+            'payment_method' => 'mode de paiement',
+            'payment_reference' => 'référence',
         ]);
 
         $items = $this->cart->items();

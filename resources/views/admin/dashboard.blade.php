@@ -23,12 +23,13 @@
         </div>
 
         <!-- Commandes du jour -->
-        <div class="bg-white rounded-xl shadow p-6 border-l-4 border-blue-500">
+        <a href="{{ route('admin.orders.index') }}"
+           class="block bg-white rounded-xl shadow p-6 border-l-4 border-blue-500 transition hover:shadow-lg">
             <p class="text-sm text-gray-500">Commandes aujourd’hui</p>
             <p class="text-3xl font-bold text-gray-800 mt-2">
                 {{ $todayOrders }}
             </p>
-        </div>
+        </a>
 
     </div><br>
 

@@ -35,6 +35,10 @@
 
         <!-- ACTIONS -->
         <div class="flex items-center gap-4">
+            <a href="{{ route('admin.orders.index') }}" class="text-white hover:underline">
+                Commandes
+            </a>
+
             <!-- LOGOUT -->
             <form method="POST" action="{{ route('logout') }}">
                 @csrf

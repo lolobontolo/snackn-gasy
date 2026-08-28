@@ -6,6 +6,7 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Services\Cart;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
 class CheckoutStoreTest extends TestCase
@@ -105,6 +106,14 @@ class CheckoutStoreTest extends TestCase
         $this->assertSame(0, Order::count());
     }
 
+    public function test_les_messages_de_validation_sont_en_francais(): void
+    {
+        $this->remplirPanier();
+
+        $this->post(route('commande.store'), $this->donnees(['mode' => 'livraison']))
+            ->assertSessionHasErrors(['address' => 'L’adresse est obligatoire pour une livraison.']);
+    }
+
     public function test_l_adresse_est_enregistree_en_livraison(): void
     {
         $this->remplirPanier();
@@ -152,6 +161,48 @@ class CheckoutStoreTest extends TestCase
             'payment_method' => 'orange_money',
             'payment_reference' => '123456',
         ]))->assertSessionHasErrors('payment_method');
+    }
+
+    public function test_la_creation_de_commande_est_limitee_en_debit(): void
+    {
+        $this->assertContains(
+            'throttle:10,1',
+            Route::getRoutes()->getByName('commande.store')->gatherMiddleware()
+        );
+    }
+
+    public function test_une_commande_a_plusieurs_lignes_distinctes(): void
+    {
+        $mofo = Product::factory()->create(['name' => 'Mofo baolina', 'price' => 1500]);
+        $coca = Product::factory()->create(['name' => 'Coca 33cl', 'price' => 2000]);
+
+        $this->post(route('panier.store', $mofo));
+        $this->post(route('panier.store', $mofo));
+        $this->post(route('panier.store', $coca));
+
+        $this->post(route('commande.store'), $this->donnees());
+
+        $order = Order::firstOrFail();
+        $this->assertCount(2, $order->items);
+        $this->assertEquals(5000, $order->total);
+
+        $lignes = $order->items->keyBy('product_name');
+        $this->assertSame(2, $lignes['Mofo baolina']->quantity);
+        $this->assertEquals(3000, $lignes['Mofo baolina']->subtotal);
+        $this->assertSame(1, $lignes['Coca 33cl']->quantity);
+        $this->assertEquals(2000, $lignes['Coca 33cl']->subtotal);
+    }
+
+    public function test_l_adresse_est_ecartee_en_retrait_sur_place(): void
+    {
+        $this->remplirPanier();
+
+        $this->post(route('commande.store'), $this->donnees([
+            'mode' => 'emporter',
+            'address' => 'Lot II M 12 Antananarivo',
+        ]))->assertSessionHasNoErrors();
+
+        $this->assertNull(Order::firstOrFail()->address);
     }
 
     public function test_le_suivi_est_accessible_par_le_jeton(): void

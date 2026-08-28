@@ -41,6 +41,9 @@ class OrderController extends Controller
     {
         $valide = $request->validate([
             'status' => ['required', Rule::in([...Order::STATUTS, 'annulee'])],
+        ], [
+            'status.required' => 'Aucun statut fourni.',
+            'status.in' => 'Statut inconnu.',
         ]);
 
         if (! $order->peutPasserA($valide['status'])) {

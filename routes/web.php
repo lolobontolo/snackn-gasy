@@ -44,5 +44,7 @@ Route::prefix('panier')->name('panier.')->whereNumber('product')->group(function
 });
 
 Route::get('commande', [CheckoutController::class, 'create'])->name('commande.create');
-Route::post('commande', [CheckoutController::class, 'store'])->name('commande.store');
+Route::post('commande', [CheckoutController::class, 'store'])
+    ->middleware('throttle:10,1')
+    ->name('commande.store');
 Route::get('commande/{order}', [CheckoutController::class, 'show'])->name('commande.show');
