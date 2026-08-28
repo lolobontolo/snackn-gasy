@@ -72,5 +72,113 @@
     @include('cart._drawer')
 </aside>
 
+<script>
+(function () {
+    const drawer = document.getElementById('cart-drawer');
+    const badge = document.getElementById('cart-badge');
+    const badgeCount = document.getElementById('cart-badge-count');
+    const token = document.querySelector('meta[name="csrf-token"]').content;
+
+    function open() {
+        drawer.classList.remove('translate-x-full');
+        drawer.setAttribute('aria-hidden', 'false');
+    }
+
+    function close() {
+        drawer.classList.add('translate-x-full');
+        drawer.setAttribute('aria-hidden', 'true');
+    }
+
+    function isOpen() {
+        return drawer.getAttribute('aria-hidden') === 'false';
+    }
+
+    // Le serveur renvoie le panneau deja rendu : on remplace, on ne reconstruit pas.
+    async function send(url, method, body) {
+        const response = await fetch(url, {
+            method: method,
+            headers: {
+                'X-CSRF-TOKEN': token,
+                'X-Requested-With': 'XMLHttpRequest',
+                'Content-Type': 'application/json',
+                'Accept': 'text/html',
+            },
+            body: body ? JSON.stringify(body) : null,
+        });
+
+        if (!response.ok) {
+            return;
+        }
+
+        drawer.innerHTML = await response.text();
+
+        const count = drawer.querySelector('#cart-drawer-content').dataset.cartCount;
+        badgeCount.textContent = count;
+        badge.classList.toggle('hidden', count === '0');
+        badge.classList.toggle('flex', count !== '0');
+    }
+
+    function flash(button) {
+        const original = button.textContent;
+        button.textContent = '✓ Ajouté';
+        button.disabled = true;
+
+        setTimeout(function () {
+            button.textContent = original;
+            button.disabled = false;
+        }, 1000);
+    }
+
+    document.addEventListener('click', function (event) {
+        const add = event.target.closest('[data-cart-add]');
+        if (add) {
+            flash(add);
+            send('/panier/ajouter/' + add.dataset.cartAdd, 'POST').then(open);
+            return;
+        }
+
+        if (event.target.closest('[data-cart-open]')) {
+            open();
+            return;
+        }
+
+        if (event.target.closest('[data-cart-close]')) {
+            close();
+            return;
+        }
+
+        const quantity = event.target.closest('[data-cart-quantity]');
+        if (quantity) {
+            send('/panier/' + quantity.dataset.cartQuantity, 'PATCH', {
+                quantity: Number(quantity.dataset.quantity),
+            });
+            return;
+        }
+
+        const remove = event.target.closest('[data-cart-remove]');
+        if (remove) {
+            send('/panier/' + remove.dataset.cartRemove, 'DELETE');
+            return;
+        }
+
+        if (event.target.closest('[data-cart-clear]')) {
+            send('/panier', 'DELETE');
+            return;
+        }
+
+        // Clic en dehors : ferme le panneau.
+        if (isOpen() && !event.target.closest('#cart-drawer')) {
+            close();
+        }
+    });
+
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && isOpen()) {
+            close();
+        }
+    });
+})();
+</script>
+
 </body>
 </html>

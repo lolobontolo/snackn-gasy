@@ -61,8 +61,9 @@
                 {{ number_format($product->price, 0, ',', ' ') }} Ar
             </p>
 
-            <button
-                class="mt-4 w-full bg-orange-600 hover:bg-orange-700 text-white py-2 rounded-lg transition">
+            <button type="button"
+                    data-cart-add="{{ $product->id }}"
+                    class="mt-4 w-full bg-orange-600 hover:bg-orange-700 text-white py-2 rounded-lg transition">
                 Ajouter au panier
             </button>
         </div>
