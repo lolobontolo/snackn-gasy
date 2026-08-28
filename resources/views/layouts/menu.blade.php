@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <title>SNACK'N GASY</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     @vite('resources/css/app.css')
 </head>
 
@@ -29,11 +30,20 @@
             </div>
         </a>
 
-        <!-- MENU -->
-        <a href="{{ route('menu') }}"
-           class="text-orange-600 font-semibold hover:underline">
-            Menu
-        </a>
+        <!-- MENU + PANIER -->
+        <div class="flex items-center gap-4">
+            <a href="{{ route('menu') }}"
+               class="text-orange-600 font-semibold hover:underline">
+                Menu
+            </a>
+
+            <button type="button" id="cart-badge" data-cart-open
+                    aria-label="Ouvrir le panier"
+                    class="items-center gap-2 rounded-full bg-orange-600 px-4 py-2 font-semibold text-white transition hover:bg-orange-700 {{ $cartCount === 0 ? 'hidden' : 'flex' }}">
+                <span aria-hidden="true">🛒</span>
+                <span id="cart-badge-count">{{ $cartCount }}</span>
+            </button>
+        </div>
     </div>
 </nav>
 
@@ -52,6 +62,15 @@
 <main class=" mx-auto py-8 px-4">
     @yield('content')
 </main>
+
+<!-- PANIER -->
+<aside id="cart-drawer"
+       role="dialog"
+       aria-label="Panier"
+       aria-hidden="true"
+       class="fixed right-0 top-0 z-50 h-full w-full translate-x-full bg-white shadow-2xl transition-transform duration-300 sm:w-96">
+    @include('cart._drawer')
+</aside>
 
 </body>
 </html>
