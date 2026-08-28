@@ -107,6 +107,38 @@ class CartTest extends TestCase
         $this->post('/panier/ajouter/9999')->assertNotFound();
     }
 
+    public function test_un_identifiant_non_numerique_renvoie_404(): void
+    {
+        $this->post('/panier/ajouter/abc')->assertNotFound();
+    }
+
+    public function test_depasser_99_plafonne_au_lieu_de_rediriger(): void
+    {
+        $product = Product::factory()->create();
+        $this->post(route('panier.store', $product));
+
+        $response = $this->withHeaders([
+            'X-Requested-With' => 'XMLHttpRequest',
+            'Accept' => 'text/html',
+        ])->patch(route('panier.update', $product), ['quantity' => 150]);
+
+        $response->assertOk();
+        $response->assertSee('data-cart-count="99"', false);
+        $response->assertDontSee('<!DOCTYPE', false);
+    }
+
+    public function test_le_panier_d_une_session_ne_fuit_pas_dans_une_autre(): void
+    {
+        $product = Product::factory()->create();
+        $this->post(route('panier.store', $product))
+            ->assertSee('data-cart-count="1"', false);
+
+        $this->flushSession();
+        $this->app->forgetInstance(\App\Services\Cart::class);
+
+        $this->get(route('menu'))->assertSee('Votre panier est vide');
+    }
+
     public function test_les_routes_du_panier_sont_publiques(): void
     {
         $product = Product::factory()->create();

@@ -30,7 +30,7 @@ Route::get('/', [MenuController::class, 'index'])->name('home');
 Route::get('/menu', [MenuController::class, 'index'])->name('menu');
 Route::get('/menu/category/{id}', [MenuController::class, 'filter'])->name('menu.filter');
 
-Route::prefix('panier')->name('panier.')->group(function () {
+Route::prefix('panier')->name('panier.')->whereNumber('product')->group(function () {
     Route::post('ajouter/{product}', [CartController::class, 'store'])->name('store');
     Route::patch('{product}', [CartController::class, 'update'])->name('update');
     Route::delete('{product}', [CartController::class, 'destroy'])->name('destroy');

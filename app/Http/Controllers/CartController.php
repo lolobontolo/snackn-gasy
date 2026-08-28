@@ -21,7 +21,7 @@ class CartController extends Controller
     public function update(Request $request, Product $product): View
     {
         $validated = $request->validate([
-            'quantity' => 'required|integer|min:0|max:99',
+            'quantity' => 'required|integer|min:0',
         ]);
 
         $this->cart->update($product->id, $validated['quantity']);

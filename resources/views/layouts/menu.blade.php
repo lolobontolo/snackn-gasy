@@ -106,16 +106,34 @@
             body: body ? JSON.stringify(body) : null,
         });
 
-        if (!response.ok) {
-            return;
+        if (!response.ok || response.redirected) {
+            erreur('Le panier n’a pas pu être mis à jour. Rechargez la page.');
+            return false;
         }
 
+        document.getElementById('cart-error')?.remove();
         drawer.innerHTML = await response.text();
 
         const count = drawer.querySelector('#cart-drawer-content').dataset.cartCount;
         badgeCount.textContent = count;
         badge.classList.toggle('hidden', count === '0');
         badge.classList.toggle('flex', count !== '0');
+
+        return true;
+    }
+
+    function erreur(message) {
+        let zone = document.getElementById('cart-error');
+
+        if (!zone) {
+            zone = document.createElement('p');
+            zone.id = 'cart-error';
+            zone.className = 'bg-red-100 px-5 py-3 text-sm text-red-800';
+            drawer.prepend(zone);
+        }
+
+        zone.textContent = message;
+        open();
     }
 
     function flash(button) {
@@ -132,8 +150,16 @@
     document.addEventListener('click', function (event) {
         const add = event.target.closest('[data-cart-add]');
         if (add) {
-            flash(add);
-            send('/panier/ajouter/' + add.dataset.cartAdd, 'POST').then(open);
+            send('/panier/ajouter/' + add.dataset.cartAdd, 'POST')
+                .then(function (ok) {
+                    if (ok) {
+                        flash(add);
+                        open();
+                    }
+                })
+                .catch(function () {
+                    erreur('Connexion impossible. Vérifiez votre réseau.');
+                });
             return;
         }
 
@@ -151,18 +177,24 @@
         if (quantity) {
             send('/panier/' + quantity.dataset.cartQuantity, 'PATCH', {
                 quantity: Number(quantity.dataset.quantity),
+            }).catch(function () {
+                erreur('Connexion impossible. Vérifiez votre réseau.');
             });
             return;
         }
 
         const remove = event.target.closest('[data-cart-remove]');
         if (remove) {
-            send('/panier/' + remove.dataset.cartRemove, 'DELETE');
+            send('/panier/' + remove.dataset.cartRemove, 'DELETE').catch(function () {
+                erreur('Connexion impossible. Vérifiez votre réseau.');
+            });
             return;
         }
 
         if (event.target.closest('[data-cart-clear]')) {
-            send('/panier', 'DELETE');
+            send('/panier', 'DELETE').catch(function () {
+                erreur('Connexion impossible. Vérifiez votre réseau.');
+            });
             return;
         }
 

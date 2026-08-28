@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use RuntimeException;
 
 class UserSeeder extends Seeder
 {
@@ -16,7 +17,7 @@ class UserSeeder extends Seeder
             ['email' => 'lolobontolo@gmail.com'],
             [
                 'name' => 'Administrateur',
-                'password' => env('ADMIN_PASSWORD', 'admin'),
+                'password' => $this->motDePasse('ADMIN_PASSWORD'),
                 'role' => 'admin',
                 'email_verified_at' => now(),
             ]
@@ -26,10 +27,28 @@ class UserSeeder extends Seeder
             ['email' => 'usertest@gmail.mg'],
             [
                 'name' => 'User Test',
-                'password' => env('USER_PASSWORD', 'client'),
+                'password' => $this->motDePasse('USER_PASSWORD'),
                 'role' => 'client',
                 'email_verified_at' => now(),
             ]
         );
+    }
+
+    /**
+     * Refuse de créer un compte avec un mot de passe par défaut : le dépôt est
+     * public et les adresses des comptes y sont documentées.
+     */
+    private function motDePasse(string $cle): string
+    {
+        $valeur = env($cle);
+
+        if (blank($valeur)) {
+            throw new RuntimeException(
+                "La variable d'environnement {$cle} est absente ou vide. ".
+                'Renseignez-la dans .env avant de lancer le seeder.'
+            );
+        }
+
+        return $valeur;
     }
 }

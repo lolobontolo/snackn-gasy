@@ -21,7 +21,8 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
-        'role'
+        'role',
+        'email_verified_at',
     ];
 
     /**
@@ -51,5 +52,4 @@ class User extends Authenticatable
     {
         return $this->role === 'admin';
     }
-
 }

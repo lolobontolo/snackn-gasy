@@ -20,7 +20,7 @@ class Cart
     public function add(int $productId, int $quantity = 1): void
     {
         $lines = $this->raw();
-        $lines[$productId] = min(($lines[$productId] ?? 0) + $quantity, self::MAX_QUANTITY);
+        $lines[$productId] = max(1, min(($lines[$productId] ?? 0) + $quantity, self::MAX_QUANTITY));
 
         $this->write($lines);
     }
