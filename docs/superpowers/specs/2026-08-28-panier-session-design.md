@@ -187,11 +187,18 @@ dans `#cart-badge`. Aucun JSON, aucune reconstruction de HTML côté client.
 
 ## 7. Tests
 
-⚠️ **Prérequis bloquant.** `phpunit.xml` fait tourner les tests sur SQLite `:memory:`,
-or l'extension `pdo_sqlite` n'est pas installée sur cette machine (seuls `pdo_pgsql` et
-`pdo_mysql` le sont). Tout test touchant la base échoue aujourd'hui sur
-`could not find driver`. Il faut `sudo apt install php8.5-sqlite3` avant d'écrire ces
-tests. À défaut, la validation se fera manuellement selon le tableau du §6.
+**Environnement de test.** Les tests tournent sur PostgreSQL, base `snackn_gasy_test`,
+séparée de `snackn_gasy` — décision du 2026-08-28, pour tester sur le même moteur qu'en
+production. `phpunit.xml` ne surcharge que `DB_CONNECTION` et `DB_DATABASE` ; hôte,
+utilisateur et mot de passe sont hérités de `.env`, ce qui évite de versionner le mot de
+passe. La base doit exister au préalable :
+
+```bash
+sudo -u postgres psql -c "CREATE DATABASE snackn_gasy_test OWNER snackn;"
+```
+
+`RefreshDatabase` y recrée les tables à chaque exécution ; les données de `snackn_gasy`
+ne sont jamais touchées.
 
 **`tests/Unit/CartTest.php`**
 - ajout d'un produit, puis d'un second
