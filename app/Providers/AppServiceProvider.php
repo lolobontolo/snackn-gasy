@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Services\Cart;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -11,7 +13,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->singleton(Cart::class);
     }
 
     /**
@@ -19,6 +21,14 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        View::composer(['layouts.menu', 'cart._drawer'], function ($view) {
+            $cart = $this->app->make(Cart::class);
+
+            $view->with([
+                'cartItems' => $cart->items(),
+                'cartCount' => $cart->count(),
+                'cartTotal' => $cart->total(),
+            ]);
+        });
     }
 }
