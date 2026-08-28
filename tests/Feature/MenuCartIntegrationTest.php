@@ -41,7 +41,7 @@ class MenuCartIntegrationTest extends TestCase
         $content = $this->get(route('menu'))->getContent();
 
         $this->assertStringNotContainsString('hidden', $this->badgeMarkup($content));
-        $this->assertStringContainsString('>2<', $content);
+        $this->assertStringContainsString('id="cart-badge-count">2<', $content);
     }
 
     public function test_la_page_filtree_par_categorie_contient_aussi_le_panneau(): void
