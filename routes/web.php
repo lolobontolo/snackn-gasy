@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
@@ -25,6 +26,10 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(fun
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::resource('categories', CategoryController::class);
     Route::resource('products', ProductController::class);
+    Route::get('orders', [OrderController::class, 'index'])->name('orders.index');
+    Route::get('orders/{order:id}', [OrderController::class, 'show'])->name('orders.show');
+    Route::patch('orders/{order:id}/paiement', [OrderController::class, 'paiement'])->name('orders.paiement');
+    Route::patch('orders/{order:id}/statut', [OrderController::class, 'statut'])->name('orders.statut');
 });
 
 Route::get('/', [MenuController::class, 'index'])->name('home');
