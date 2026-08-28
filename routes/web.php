@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\CartController;
+use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\MenuController;
 use App\Http\Controllers\ProfileController;
@@ -36,3 +37,5 @@ Route::prefix('panier')->name('panier.')->whereNumber('product')->group(function
     Route::delete('{product}', [CartController::class, 'destroy'])->name('destroy');
     Route::delete('/', [CartController::class, 'clear'])->name('clear');
 });
+
+Route::get('commande', [CheckoutController::class, 'create'])->name('commande.create');
