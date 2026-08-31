@@ -7,6 +7,7 @@ use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\MenuController;
+use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -48,3 +49,13 @@ Route::post('commande', [CheckoutController::class, 'store'])
     ->middleware('throttle:10,1')
     ->name('commande.store');
 Route::get('commande/{order}', [CheckoutController::class, 'show'])->name('commande.show');
+
+Route::post('paiement/{order}/initier', [PaymentController::class, 'initier'])->name('paiement.initier');
+Route::get('paiement/{paiement}/attente', [PaymentController::class, 'attente'])->name('paiement.attente');
+Route::get('paiement/{paiement}/statut', [PaymentController::class, 'statut'])->name('paiement.statut');
+
+// Le panneau de demonstration n'existe pas hors du pilote demo : c'est une
+// route qui marque des commandes payees sans qu'aucun argent ne circule.
+if (config('snack.paiement_driver') === 'demo') {
+    Route::post('paiement/{paiement}/demo', [PaymentController::class, 'demo'])->name('paiement.demo');
+}
