@@ -51,21 +51,40 @@ class CheckoutFormTest extends TestCase
 
     public function test_le_fichier_de_config_ecarte_les_modes_sans_numero(): void
     {
-        putenv('MVOLA_NUMBER=034 11 111 11');
-        putenv('ORANGE_MONEY_NUMBER=');
-        putenv('AIRTEL_MONEY_NUMBER=');
+        $cles = ['MVOLA_NUMBER', 'ORANGE_MONEY_NUMBER', 'AIRTEL_MONEY_NUMBER'];
 
-        $paiements = (require config_path('snack.php'))['paiements'];
+        $sauvegarde = [];
+        foreach ($cles as $cle) {
+            $sauvegarde[$cle] = [$_ENV[$cle] ?? null, $_SERVER[$cle] ?? null, getenv($cle)];
+        }
 
-        $this->assertArrayHasKey('mvola', $paiements);
-        $this->assertSame('034 11 111 11', $paiements['mvola']['numero']);
-        $this->assertArrayNotHasKey('orange_money', $paiements);
-        $this->assertArrayNotHasKey('airtel_money', $paiements);
-        $this->assertArrayHasKey('especes', $paiements);
-        $this->assertNull($paiements['especes']['numero']);
+        // env() interroge $_ENV et $_SERVER avant putenv. Sans les vider, le
+        // .env du poste piloterait ce test : il ne passait jusqu'ici que parce
+        // que la cle en etait absente.
+        $definir = function (string $cle, ?string $valeur): void {
+            unset($_ENV[$cle], $_SERVER[$cle]);
+            $valeur === null ? putenv($cle) : putenv("{$cle}={$valeur}");
+        };
 
-        putenv('MVOLA_NUMBER');
-        putenv('ORANGE_MONEY_NUMBER');
-        putenv('AIRTEL_MONEY_NUMBER');
+        $definir('MVOLA_NUMBER', '034 11 111 11');
+        $definir('ORANGE_MONEY_NUMBER', null);
+        $definir('AIRTEL_MONEY_NUMBER', null);
+
+        try {
+            $paiements = (require config_path('snack.php'))['paiements'];
+
+            $this->assertArrayHasKey('mvola', $paiements);
+            $this->assertSame('034 11 111 11', $paiements['mvola']['numero']);
+            $this->assertArrayNotHasKey('orange_money', $paiements);
+            $this->assertArrayNotHasKey('airtel_money', $paiements);
+            $this->assertArrayHasKey('especes', $paiements);
+            $this->assertNull($paiements['especes']['numero']);
+        } finally {
+            foreach ($sauvegarde as $cle => [$env, $server, $put]) {
+                $env === null ? $_ENV = array_diff_key($_ENV, [$cle => null]) : $_ENV[$cle] = $env;
+                $server === null ? $_SERVER = array_diff_key($_SERVER, [$cle => null]) : $_SERVER[$cle] = $server;
+                $put === false ? putenv($cle) : putenv("{$cle}={$put}");
+            }
+        }
     }
 }
