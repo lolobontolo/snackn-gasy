@@ -16,4 +16,11 @@ return [
         array_filter($modes, fn (array $mode) => filled($mode['numero'])),
         ['especes' => ['libelle' => 'Espèces', 'numero' => null]],
     ),
+
+    // Pilote de passerelle. « demo » simule le parcours sans contrat marchand.
+    'paiement_driver' => env('PAIEMENT_DRIVER', 'demo'),
+
+    // Modes qui passent par le paiement en ligne. Ce n'est pas une variable
+    // d'environnement : c'est une propriete du code, pas du deploiement.
+    'modes_en_ligne' => ['mvola', 'orange_money'],
 ];
