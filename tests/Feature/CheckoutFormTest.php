@@ -29,7 +29,7 @@ class CheckoutFormTest extends TestCase
             ->assertSee('name="customer_name"', false)
             ->assertSee('name="customer_phone"', false)
             ->assertSee('name="address"', false)
-            ->assertSee('name="payment_reference"', false);
+            ->assertDontSee('name="payment_reference"', false);
     }
 
     public function test_les_modes_configures_sont_proposes(): void

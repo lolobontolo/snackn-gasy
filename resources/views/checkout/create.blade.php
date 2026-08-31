@@ -68,16 +68,12 @@
             @endforeach
         </fieldset>
 
-        <div id="bloc-reference"
-             class="{{ old('payment_method') && old('payment_method') !== 'especes' ? '' : 'hidden' }} rounded-lg bg-orange-50 px-4 py-3">
-            <p class="mb-2 text-sm text-gray-700">
-                Envoyez <strong>{{ number_format($total, 0, ',', ' ') }} Ar</strong> au
-                <strong id="numero-paiement">{{ data_get($paiements, old('payment_method').'.numero') }}</strong>, puis saisissez la référence reçue par SMS.
+        <div id="bloc-en-ligne" class="{{ old('payment_method') && old('payment_method') !== 'especes' ? '' : 'hidden' }} rounded-lg bg-orange-50 px-4 py-3">
+            <p class="text-sm text-gray-700">
+                Vous validerez le paiement de
+                <strong>{{ number_format($total, 0, ',', ' ') }} Ar</strong>
+                sur votre téléphone à l’étape suivante.
             </p>
-            <label for="payment_reference" class="mb-1 block font-semibold text-gray-700">Référence de la transaction</label>
-            <input type="text" id="payment_reference" name="payment_reference" maxlength="50"
-                   value="{{ old('payment_reference') }}"
-                   class="w-full rounded-lg border px-4 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500">
         </div>
 
         <button type="submit"
@@ -106,8 +102,7 @@
 <script>
 (function () {
     const blocAdresse = document.getElementById('bloc-adresse');
-    const blocReference = document.getElementById('bloc-reference');
-    const numero = document.getElementById('numero-paiement');
+    const blocEnLigne = document.getElementById('bloc-en-ligne');
 
     document.addEventListener('change', function (event) {
         if (event.target.matches('[data-mode]')) {
@@ -116,9 +111,7 @@
         }
 
         if (event.target.matches('[data-paiement]')) {
-            const valeur = event.target.dataset.numero;
-            blocReference.classList.toggle('hidden', !valeur);
-            numero.textContent = valeur || '';
+            blocEnLigne.classList.toggle('hidden', event.target.value === 'especes');
         }
     });
 })();

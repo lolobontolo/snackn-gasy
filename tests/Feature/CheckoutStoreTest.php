@@ -126,31 +126,12 @@ class CheckoutStoreTest extends TestCase
         $this->assertSame('Lot II M 12 Antananarivo', Order::firstOrFail()->address);
     }
 
-    public function test_la_reference_est_requise_en_mobile_money(): void
-    {
-        $this->remplirPanier();
-
-        $this->post(route('commande.store'), $this->donnees(['payment_method' => 'mvola']))
-            ->assertSessionHasErrors('payment_reference');
-    }
-
     public function test_la_reference_est_facultative_en_especes(): void
     {
         $this->remplirPanier();
 
         $this->post(route('commande.store'), $this->donnees())
             ->assertSessionHasNoErrors();
-    }
-
-    public function test_une_reference_saisie_en_especes_est_ignoree(): void
-    {
-        $this->remplirPanier();
-
-        $this->post(route('commande.store'), $this->donnees([
-            'payment_reference' => '3947261',
-        ]))->assertSessionHasNoErrors();
-
-        $this->assertNull(Order::firstOrFail()->payment_reference);
     }
 
     public function test_un_mode_de_paiement_non_configure_est_refuse(): void
@@ -230,5 +211,47 @@ class CheckoutStoreTest extends TestCase
         $order = Order::firstOrFail();
 
         $this->get('/commande/'.$order->reference)->assertNotFound();
+    }
+
+    public function test_une_commande_en_ligne_part_vers_le_paiement(): void
+    {
+        $this->remplirPanier();
+
+        $response = $this->post(route('commande.store'), $this->donnees([
+            'payment_method' => 'mvola',
+        ]));
+
+        $order = Order::firstOrFail();
+        $response->assertRedirect(route('paiement.initier', $order));
+    }
+
+    public function test_une_commande_en_especes_va_directement_au_suivi(): void
+    {
+        $this->remplirPanier();
+
+        $response = $this->post(route('commande.store'), $this->donnees());
+
+        $response->assertRedirect(route('commande.show', Order::firstOrFail()));
+    }
+
+    public function test_le_champ_reference_a_disparu_du_formulaire(): void
+    {
+        $this->remplirPanier();
+
+        $this->get(route('commande.create'))
+            ->assertOk()
+            ->assertDontSee('name="payment_reference"', false)
+            ->assertDontSee('Envoyez');
+    }
+
+    public function test_une_reference_envoyee_est_ignoree(): void
+    {
+        $this->remplirPanier();
+
+        $this->post(route('commande.store'), $this->donnees([
+            'payment_reference' => '3947261',
+        ]))->assertSessionHasNoErrors();
+
+        $this->assertNull(Order::firstOrFail()->payment_reference);
     }
 }

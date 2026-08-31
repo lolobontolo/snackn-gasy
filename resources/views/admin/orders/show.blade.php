@@ -31,6 +31,10 @@
 
         @if($order->isPaid())
             <p class="mt-3 text-green-700">Payée le {{ $order->paid_at->format('d/m/Y à H:i') }}</p>
+        @elseif(in_array($order->payment_method, config('snack.modes_en_ligne'), true))
+            <p class="mt-3 text-gray-600">
+                Paiement en ligne non abouti. Le client peut réessayer depuis son lien de suivi.
+            </p>
         @else
             <form method="POST" action="{{ route('admin.orders.paiement', $order->id) }}" class="mt-3">
                 @csrf

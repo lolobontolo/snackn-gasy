@@ -66,6 +66,15 @@
         </div>
     </div>
 
+    @if(! $order->isPaid() && in_array($order->payment_method, config('snack.modes_en_ligne'), true))
+        <form method="POST" action="{{ route('paiement.initier', $order) }}" class="mt-6">
+            @csrf
+            <button class="w-full rounded-lg bg-orange-600 py-3 font-semibold text-white transition hover:bg-orange-700">
+                Payer maintenant
+            </button>
+        </form>
+    @endif
+
     <a href="{{ route('menu') }}" class="mt-6 inline-block text-orange-600 hover:underline">
         Retour au menu
     </a>

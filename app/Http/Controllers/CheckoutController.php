@@ -44,7 +44,6 @@ class CheckoutController extends Controller
             // Restreint aux modes reellement configures : masquer un bouton ne
             // suffit pas, un POST direct citerait sinon un numero vide.
             'payment_method' => ['required', Rule::in(array_keys(config('snack.paiements')))],
-            'payment_reference' => 'required_unless:payment_method,especes|nullable|string|max:50',
         ], [
             'customer_name.required' => 'Le nom est obligatoire.',
             'customer_phone.required' => 'Le numéro de téléphone est obligatoire.',
@@ -53,13 +52,11 @@ class CheckoutController extends Controller
             'address.required_if' => 'L’adresse est obligatoire pour une livraison.',
             'payment_method.required' => 'Choisissez un mode de paiement.',
             'payment_method.in' => 'Ce mode de paiement n’est pas disponible.',
-            'payment_reference.required_unless' => 'Saisissez la référence de la transaction.',
         ], [
             'customer_name' => 'nom',
             'customer_phone' => 'téléphone',
             'address' => 'adresse',
             'payment_method' => 'mode de paiement',
-            'payment_reference' => 'référence',
         ]);
 
         $items = $this->cart->items();
@@ -69,7 +66,9 @@ class CheckoutController extends Controller
             $order = Order::create([
                 ...$valide,
                 'address' => $valide['mode'] === 'livraison' ? $valide['address'] : null,
-                'payment_reference' => $valide['payment_method'] === 'especes' ? null : $valide['payment_reference'],
+                // Le paiement en ligne remplace la saisie de reference. La
+                // colonne subsiste pour les commandes deja passees.
+                'payment_reference' => null,
                 'public_token' => Str::random(32),
                 'status' => 'recue',
                 'total' => $total,
@@ -95,6 +94,10 @@ class CheckoutController extends Controller
         });
 
         $this->cart->clear();
+
+        if (in_array($order->payment_method, config('snack.modes_en_ligne'), true)) {
+            return redirect()->route('paiement.initier', $order);
+        }
 
         return redirect()->route('commande.show', $order);
     }
