@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Services\Cart;
+use App\Services\Paiement\PaiementManager;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -21,6 +22,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        $this->app->make(PaiementManager::class)->verifierGardeFou();
+
         View::composer(['layouts.menu', 'cart._drawer'], function ($view) {
             $cart = $this->app->make(Cart::class);
 
