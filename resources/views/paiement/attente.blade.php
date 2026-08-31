@@ -8,7 +8,7 @@
         <div class="mb-6 rounded-xl border-2 border-dashed border-amber-500 bg-amber-50 px-5 py-4 text-amber-900">
             <p class="font-extrabold">DÉMONSTRATION</p>
             <p class="text-sm">
-                aucun argent n’est débité. Cet écran simule le paiement en attendant
+                Aucun argent n’est débité. Cet écran simule le paiement en attendant
                 l’ouverture des comptes marchands.
             </p>
         </div>

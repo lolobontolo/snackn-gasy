@@ -87,7 +87,7 @@ class PaiementTest extends TestCase
             ->assertSee('MVola')
             ->assertSee('25 000 Ar')
             ->assertSee('DÉMONSTRATION')
-            ->assertSee('aucun argent');
+            ->assertSee('Aucun argent');
     }
 
     public function test_le_statut_est_renvoye_en_fragment_html(): void
