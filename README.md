@@ -82,7 +82,9 @@ USER_PASSWORD=votre_mot_de_passe_client
 
 # Numéros de réception des paiements. Un mode laissé vide
 # n'est ni proposé au client ni accepté à la validation.
-MVOLA_NUMBER=
+# Un numéro contenant des espaces doit être entre guillemets,
+# sinon dotenv refuse de lire tout le fichier.
+MVOLA_NUMBER="+261 34 12 345 67"
 ORANGE_MONEY_NUMBER=
 AIRTEL_MONEY_NUMBER=
 ```
