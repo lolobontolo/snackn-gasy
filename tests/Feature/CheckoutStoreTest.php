@@ -213,7 +213,7 @@ class CheckoutStoreTest extends TestCase
         $this->get('/commande/'.$order->reference)->assertNotFound();
     }
 
-    public function test_une_commande_en_ligne_part_vers_le_paiement(): void
+    public function test_une_commande_en_ligne_mene_a_l_ecran_de_paiement(): void
     {
         $this->remplirPanier();
 
@@ -221,8 +221,19 @@ class CheckoutStoreTest extends TestCase
             'payment_method' => 'mvola',
         ]));
 
-        $order = Order::firstOrFail();
-        $response->assertRedirect(route('paiement.initier', $order));
+        $response->assertRedirect(route('paiement.initier', Order::firstOrFail()));
+
+        // TestResponse::followRedirects() n'existe pas sur cette version de
+        // Laravel (v12.49.0) : c'est une methode protegee du TestCase,
+        // activee avant la requete via followingRedirects(). On suit donc la
+        // chaine a la main, exactement comme le fait cette methode interne :
+        // un GET vers l'en-tete Location, repete tant que la reponse est une
+        // redirection (commande.store -> paiement.initier -> paiement.attente).
+        while ($response->isRedirect()) {
+            $response = $this->get($response->headers->get('Location'));
+        }
+
+        $response->assertOk()->assertSee('DÉMONSTRATION');
     }
 
     public function test_une_commande_en_especes_va_directement_au_suivi(): void

@@ -29,14 +29,16 @@ class PaiementManager
 
     /**
      * Une demonstration marque des commandes payees sans qu'aucun argent ne
-     * circule. La laisser tourner en production par oubli d'une variable
-     * d'environnement serait grave : on refuse de demarrer.
+     * circule. On autorise explicitement les seuls environnements de travail
+     * plutot que d'interdire « production » : « prod », « live » ou une
+     * preproduction servant de vrais clients passeraient une liste noire.
      */
     public function verifierGardeFou(): void
     {
-        if ($this->estDemo() && app()->environment('production')) {
+        if ($this->estDemo() && ! app()->environment(['local', 'testing'])) {
             throw new RuntimeException(
-                'Le pilote de paiement « demo » ne peut pas tourner en production. '.
+                'Le pilote de paiement « demo » ne peut tourner qu\'en local ou en test. '.
+                'Environnement detecte : '.app()->environment().'. '.
                 'Renseignez PAIEMENT_DRIVER avec un pilote reel.'
             );
         }

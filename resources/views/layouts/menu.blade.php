@@ -60,6 +60,18 @@
 </section>
 <!-- CONTENU -->
 <main class=" mx-auto py-8 px-4">
+    @if(session('error'))
+        <div class="mb-6 rounded-lg bg-red-100 px-4 py-3 text-red-800">
+            {{ session('error') }}
+        </div>
+    @endif
+
+    @if(session('success'))
+        <div class="mb-6 rounded-lg bg-green-100 px-4 py-3 text-green-800">
+            {{ session('success') }}
+        </div>
+    @endif
+
     @yield('content')
 </main>
 

@@ -50,12 +50,20 @@ Route::post('commande', [CheckoutController::class, 'store'])
     ->name('commande.store');
 Route::get('commande/{order}', [CheckoutController::class, 'show'])->name('commande.show');
 
-Route::post('paiement/{order}/initier', [PaymentController::class, 'initier'])->name('paiement.initier');
+// Deux verbes : le GET est la redirection que le navigateur suit apres la
+// validation de commande, le POST est le bouton « Payer maintenant » de la
+// page de suivi. La methode est idempotente — elle reprend une tentative en
+// cours plutot que d'en creer une seconde.
+Route::match(['get', 'post'], 'paiement/{order}/initier', [PaymentController::class, 'initier'])
+    ->middleware('throttle:20,1')
+    ->name('paiement.initier');
 Route::get('paiement/{paiement}/attente', [PaymentController::class, 'attente'])->name('paiement.attente');
 Route::get('paiement/{paiement}/statut', [PaymentController::class, 'statut'])->name('paiement.statut');
 
 // Le panneau de demonstration n'existe pas hors du pilote demo : c'est une
 // route qui marque des commandes payees sans qu'aucun argent ne circule.
 if (config('snack.paiement_driver') === 'demo') {
-    Route::post('paiement/{paiement}/demo', [PaymentController::class, 'demo'])->name('paiement.demo');
+    Route::post('paiement/{paiement}/demo', [PaymentController::class, 'demo'])
+        ->middleware('throttle:20,1')
+        ->name('paiement.demo');
 }

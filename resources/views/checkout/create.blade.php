@@ -58,7 +58,7 @@
             @foreach($paiements as $cle => $paiement)
                 <label class="mb-2 flex items-center gap-2">
                     <input type="radio" name="payment_method" value="{{ $cle }}"
-                           data-paiement data-numero="{{ $paiement['numero'] }}"
+                           data-paiement
                            @checked(old('payment_method') === $cle)>
                     <span>{{ $paiement['libelle'] }}</span>
                     @if($paiement['numero'])

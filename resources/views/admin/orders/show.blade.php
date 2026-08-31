@@ -31,6 +31,13 @@
 
         @if($order->isPaid())
             <p class="mt-3 text-green-700">Payée le {{ $order->paid_at->format('d/m/Y à H:i') }}</p>
+
+            @if($order->paiementDeDemonstration())
+                <p class="mt-2 rounded border-2 border-dashed border-amber-500 bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-900">
+                    DÉMONSTRATION — aucun argent n’a été débité. Ne remettez pas la commande
+                    sans encaisser.
+                </p>
+            @endif
         @elseif(in_array($order->payment_method, config('snack.modes_en_ligne'), true))
             <p class="mt-3 text-gray-600">
                 Paiement en ligne non abouti. Le client peut réessayer depuis son lien de suivi.

@@ -63,7 +63,7 @@
 
     // Le serveur renvoie un fragment deja rendu : on remplace, on ne
     // reconstruit pas. Meme motif que le panneau du panier.
-    setInterval(async function () {
+    const intervalle = setInterval(async function () {
         const reponse = await fetch(url, { headers: { 'Accept': 'text/html' } });
 
         if (!reponse.ok) {
@@ -75,6 +75,7 @@
 
         const frais = document.getElementById('paiement-statut');
         if (frais.dataset.statut !== 'en_attente') {
+            clearInterval(intervalle);
             window.location.href = frais.dataset.suivi;
         }
     }, 2000);

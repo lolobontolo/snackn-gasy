@@ -133,6 +133,65 @@ class PaiementTest extends TestCase
             ->assertSessionHasErrors('issue');
     }
 
+    public function test_un_pilote_a_redirection_envoie_le_client_chez_l_operateur(): void
+    {
+        // PaiementManager resout DemoDriver depuis le conteneur : le lier a un
+        // faux pilote suffit a exercer la branche redirection sans toucher au
+        // code de production.
+        $this->app->bind(\App\Services\Paiement\DemoDriver::class, fn () => new class implements \App\Services\Paiement\PasserellePaiement
+        {
+            public function nom(): string
+            {
+                return 'demo';
+            }
+
+            public function initier(\App\Models\Payment $paiement): \App\Services\Paiement\Instruction
+            {
+                return \App\Services\Paiement\Instruction::redirection('https://operateur.test/payer/'.$paiement->token);
+            }
+
+            public function verifier(\App\Models\Payment $paiement): string
+            {
+                return $paiement->status;
+            }
+        });
+
+        $order = $this->commande();
+
+        $this->post(route('paiement.initier', $order))
+            ->assertRedirect('https://operateur.test/payer/'.Payment::firstOrFail()->token);
+    }
+
+    public function test_une_tentative_expiree_bascule_au_sondage(): void
+    {
+        $order = $this->commande();
+        $this->post(route('paiement.initier', $order));
+        $paiement = Payment::firstOrFail();
+        $paiement->update(['expires_at' => now()->subMinute()]);
+
+        $this->get(route('paiement.statut', $paiement))
+            ->assertSee('data-statut="expire"', false);
+
+        $this->assertSame('expire', $paiement->fresh()->status);
+        $this->assertNull($order->fresh()->paid_at);
+    }
+
+    public function test_un_paiement_de_demonstration_est_signale_sur_le_suivi_et_en_admin(): void
+    {
+        $order = $this->commande();
+        $this->post(route('paiement.initier', $order));
+        $paiement = Payment::firstOrFail();
+        $this->post(route('paiement.demo', $paiement), ['issue' => 'reussi']);
+
+        $this->get(route('commande.show', $order))
+            ->assertSee('Paiement de démonstration');
+
+        $admin = \App\Models\User::factory()->create(['role' => 'admin']);
+        $this->actingAs($admin)
+            ->get(route('admin.orders.show', $order->id))
+            ->assertSee('DÉMONSTRATION');
+    }
+
     public function test_un_jeton_de_paiement_inconnu_renvoie_404(): void
     {
         $this->get('/paiement/'.str_repeat('x', 32).'/attente')->assertNotFound();

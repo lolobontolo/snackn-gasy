@@ -29,6 +29,11 @@
                 @unless($order->isPaid())
                     <p class="mt-1 text-sm font-semibold text-red-600">Non payée</p>
                 @endunless
+                @if($order->paiementDeDemonstration())
+                    <p class="mt-1 text-sm font-semibold text-amber-700">
+                        Paiement de démonstration — aucun argent n’a été débité
+                    </p>
+                @endif
             </div>
         </div>
 

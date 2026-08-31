@@ -57,14 +57,20 @@ class PaiementServiceTest extends TestCase
         app(PaiementManager::class)->pilote();
     }
 
-    public function test_le_garde_fou_refuse_la_demo_en_production(): void
+    public function test_le_garde_fou_refuse_la_demo_hors_local_et_test(): void
     {
         config()->set('snack.paiement_driver', 'demo');
-        app()->detectEnvironment(fn () => 'production');
 
-        $this->expectException(RuntimeException::class);
+        foreach (['production', 'prod', 'live', 'staging'] as $environnement) {
+            app()->detectEnvironment(fn () => $environnement);
 
-        app(PaiementManager::class)->verifierGardeFou();
+            try {
+                app(PaiementManager::class)->verifierGardeFou();
+                $this->fail("Le garde-fou aurait du refuser l'environnement {$environnement}.");
+            } catch (RuntimeException $e) {
+                $this->assertStringContainsString($environnement, $e->getMessage());
+            }
+        }
     }
 
     public function test_le_garde_fou_laisse_passer_la_demo_hors_production(): void

@@ -54,7 +54,14 @@ class PaymentController extends Controller
     public function attente(Payment $paiement): View|RedirectResponse
     {
         if ($paiement->estTerminal()) {
-            return redirect()->route('commande.show', $paiement->order);
+            $message = match ($paiement->status) {
+                'reussi' => ['success', 'Paiement confirmé.'],
+                'echoue' => ['error', 'Le paiement a été refusé. Vous pouvez réessayer.'],
+                default => ['error', 'Le délai de paiement est dépassé. Vous pouvez réessayer.'],
+            };
+
+            return redirect()->route('commande.show', $paiement->order)
+                ->with($message[0], $message[1]);
         }
 
         return view('paiement.attente', [
@@ -66,6 +73,25 @@ class PaymentController extends Controller
 
     public function statut(Payment $paiement): View
     {
+        // Personne ne fait expirer une tentative en arriere-plan : c'est le
+        // sondage qui constate le delai depasse.
+        if ($paiement->estEnAttente() && $paiement->estExpire()) {
+            $this->confirmation->appliquer($paiement, 'expire');
+            $paiement->refresh();
+        }
+
+        // Rattrape une notification perdue : un pilote reel interroge l'API de
+        // l'operateur. Le pilote de demonstration renvoie le statut stocke,
+        // donc ce bloc est sans effet en demonstration — mais la prise existe.
+        if ($paiement->estEnAttente()) {
+            $statut = $this->manager->pilote()->verifier($paiement);
+
+            if (in_array($statut, Payment::STATUTS_TERMINAUX, true)) {
+                $this->confirmation->appliquer($paiement, $statut);
+                $paiement->refresh();
+            }
+        }
+
         return view('paiement._statut', [
             'paiement' => $paiement,
             'order' => $paiement->order,

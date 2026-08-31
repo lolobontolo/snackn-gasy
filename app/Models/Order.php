@@ -61,6 +61,19 @@ class Order extends Model
     }
 
     /**
+     * Vrai si la commande a ete payee par le pilote de demonstration. Sert a
+     * marquer les ecrans ou un humain agit sur le paiement : sans cela, un
+     * administrateur remettrait la nourriture en croyant avoir ete paye.
+     */
+    public function paiementDeDemonstration(): bool
+    {
+        return $this->payments()
+            ->where('status', 'reussi')
+            ->where('driver', 'demo')
+            ->exists();
+    }
+
+    /**
      * Une transition n'est valide que vers l'avant, et jamais depuis un etat
      * terminal. « annulee » est accessible depuis tout etat non terminal.
      */
